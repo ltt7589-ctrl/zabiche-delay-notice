@@ -2,20 +2,20 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <title>배송 지연 안내</title>
+    <title>구매 제한 안내</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
     <style>html, body { margin: 0; background: #000; } canvas { display: block; }</style>
   </head>
   <body>
     <canvas id="notice" width="860" height="1118"></canvas>
     <script>
-      // 날짜 = 한국시간 오늘 + 9일. 예: 12월 16일 (수)부터 순차 출고
+      // 날짜 = 한국시간 오늘 + 9일. 예: 12월 16일(수) 재입고 예정
       const DAYS = 9;
       (async () => {
         try {
           const n = new Date(Date.now() + 9 * 3600 * 1000);
           const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + DAYS));
-          const text = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + '일월화수목금토'[d.getUTCDay()] + ')부터 순차 출고';
+          const text = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + '일월화수목금토'[d.getUTCDay()] + ') 재입고 예정';
           const img = new Image();
           img.src = 'delay-base.jpg';
           await img.decode();
@@ -28,7 +28,7 @@
           x.fillStyle = '#ffffff';
           x.textAlign = 'center';
           const m = x.measureText(text);
-          x.fillText(text, 430.25, 787 + m.actualBoundingBoxAscent);
+          x.fillText(text, 429.75, 787 + m.actualBoundingBoxAscent);
           window.__text = text;
         } catch (e) {
           window.__err = String((e && e.message) || e);
