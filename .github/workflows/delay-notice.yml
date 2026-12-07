@@ -1,0 +1,40 @@
+name: Update delay notice
+
+on:
+  schedule:
+    - cron: '7 15 * * *'
+    - cron: '7 17 * * *'
+    - cron: '7 19 * * *'
+    - cron: '7 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: delay-notice
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the files
+        uses: actions/checkout@v4
+      - name: Prepare Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install image tools
+        run: npm install puppeteer
+      - name: Create today's delay notice image
+        run: node generate-delay.js
+      - name: Save the updated image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add delay-notice.jpg
+          if git diff --staged --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Update delay notice - $(TZ=Asia/Seoul date +'%Y-%m-%d')"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1
